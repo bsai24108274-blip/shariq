@@ -1,0 +1,1026 @@
+# =========================================================
+# 1. MULTINOMIAL NAIVE BAYES (TEXT CLASSIFICATION)
+# =========================================================
+
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+
+docs = ["buy cheap meds", "free money offer", "meeting schedule", "cheap discount offer"]
+labels = [1, 1, 0, 1]  # 1 = spam, 0 = not spam
+
+vec = CountVectorizer()
+X = vec.fit_transform(docs)
+
+model = MultinomialNB()
+model.fit(X, labels)
+
+print("MultinomialNB Prediction:", model.predict(X))
+
+# COMMENT:
+# This question is about using Multinomial Naive Bayes for TEXT CLASSIFICATION
+# (commonly used in spam detection using word frequencies).
+
+
+# =========================================================
+# 2. BERNOULLI NAIVE BAYES (BINARY FEATURES)
+# =========================================================
+
+from sklearn.naive_bayes import BernoulliNB
+import numpy as np
+
+X = np.array([[1,0,1],[0,1,0],[1,1,1],[0,0,0]])
+y = [1,0,1,0]
+
+bnb = BernoulliNB()
+bnb.fit(X, y)
+
+print("BernoulliNB Prediction:", bnb.predict(X))
+
+# COMMENT:
+# This is about Bernoulli Naive Bayes where features are BINARY (0/1),
+# like word present or not present in a document.
+
+
+# =========================================================
+# 3. CUSTOM BAYES CLASS (FROM SCRATCH)
+# =========================================================
+
+class CustomNaiveBayes:
+    def fit(self, X, y):
+        self.classes = set(y)
+        self.prob = {}
+        for c in self.classes:
+            X_c = [X[i] for i in range(len(X)) if y[i] == c]
+            self.prob[c] = sum(sum(row) for row in X_c)
+
+    def predict(self, X):
+        return [max(self.classes, key=lambda c: self.prob[c]) for _ in X]
+
+model = CustomNaiveBayes()
+model.fit([[1,1],[0,0],[1,0]], [1,0,1])
+print("Custom NB:", model.predict([[1,0]]))
+
+# COMMENT:
+# This question is about implementing a SIMPLE CUSTOM BAYES CLASSIFIER
+# without libraries to understand how probabilities conceptually work.
+
+
+# =========================================================
+# 4. BAYESIAN NETWORK (SIMPLE RULE-BASED)
+# =========================================================
+
+# Example: Rain -> Traffic Jam
+
+P_Rain = 0.3
+P_Traffic_given_Rain = 0.8
+P_Traffic_given_NoRain = 0.2
+
+P_NoRain = 1 - P_Rain
+
+P_Traffic = (P_Traffic_given_Rain * P_Rain +
+             P_Traffic_given_NoRain * P_NoRain)
+
+print("Probability of Traffic:", P_Traffic)
+
+# COMMENT:
+# This is about a SIMPLE BAYESIAN NETWORK showing dependency between variables
+# (Rain affects Traffic probability).
+
+
+# =========================================================
+# 5. PRIOR SENSITIVITY ANALYSIS
+# =========================================================
+
+prior_values = [0.1, 0.3, 0.5, 0.7]
+likelihood = 0.8
+evidence = 0.6
+
+for prior in prior_values:
+    posterior = (likelihood * prior) / evidence
+    print("Prior:", prior, "Posterior:", posterior)
+
+# COMMENT:
+# This is about PRIOR SENSITIVITY ANALYSIS:
+# how changing prior probability affects posterior results.
+
+
+# =========================================================
+# 6. LAPLACE SMOOTHING (MANUAL)
+# =========================================================
+
+words = ["a", "b", "a", "c"]
+vocab = set(words)
+
+counts = {}
+for w in vocab:
+    counts[w] = words.count(w)
+
+alpha = 1
+total = len(words) + alpha * len(vocab)
+
+for w in vocab:
+    prob = (counts[w] + alpha) / total
+    print(w, ":", prob)
+
+# COMMENT:
+# This is about LAPLACE SMOOTHING to avoid zero probability in Naive Bayes.
+
+
+# =========================================================
+# 7. COMPLEMENT NAIVE BAYES
+# =========================================================
+
+from sklearn.naive_bayes import ComplementNB
+
+X = [[2,1,0],[1,3,1],[0,1,2],[1,0,1]]
+y = [0,1,1,0]
+
+cnb = ComplementNB()
+cnb.fit(X, y)
+
+print("ComplementNB:", cnb.predict(X))
+
+# COMMENT:
+# This is about COMPLEMENT NAIVE BAYES which works better on imbalanced datasets.
+
+
+# =========================================================
+# 8. PYMC COIN FLIP (BAYESIAN INFERENCE)
+# =========================================================
+
+import pymc as pm
+
+with pm.Model():
+    p = pm.Beta("p", alpha=2, beta=2)
+    obs = pm.Bernoulli("obs", p=p, observed=[1,1,0,1,1])
+    trace = pm.sample(500, tune=200, progressbar=False)
+
+print("Mean probability of head:", trace.posterior["p"].mean().item())
+
+# COMMENT:
+# This is about BAYESIAN INFERENCE using PyMC for coin flip probability estimation.
+
+
+# =========================================================
+# 9. DIRICHLET PRIOR
+# =========================================================
+
+import numpy as np
+
+alpha = np.array([2,2,2])
+samples = np.random.dirichlet(alpha, 5)
+
+print("Dirichlet samples:\n", samples)
+
+# COMMENT:
+# This is about DIRICHLET PRIOR used for multi-class probability distributions.
+
+
+# =========================================================
+# 10. VARIATIONAL BAYES (VBEM APPROXIMATION)
+# =========================================================
+
+# Simple VB approximation idea (toy example)
+
+import numpy as np
+
+data = np.array([1,0,1,1,0])
+
+q_mean = 0.5
+
+for i in range(5):
+    q_mean = np.mean(data) * 0.6 + q_mean * 0.4
+    print("Iteration", i, "q_mean:", q_mean)
+
+# COMMENT:
+# This is about VARIATIONAL BAYES / VBEM where we approximate posterior iteratively
+# instead of exact computation.
+
+# =========================================================
+# 1. FP-GROWTH IMPLEMENTATION (FREQUENT PATTERN MINING)
+# =========================================================
+
+from mlxtend.frequent_patterns import fpgrowth
+import pandas as pd
+
+df = pd.DataFrame([
+    [1,1,0,1],
+    [1,0,1,1],
+    [1,1,1,0],
+    [0,1,1,1]
+], columns=['A','B','C','D'])
+
+freq_itemsets = fpgrowth(df, min_support=0.5, use_colnames=True)
+print(freq_itemsets)
+
+# COMMENT:
+# This question is about FP-Growth algorithm which finds frequent itemsets
+# without candidate generation (faster than Apriori).
+
+
+# =========================================================
+# 2. ECLAT ALGORITHM (VERTICAL FORMAT MINING)
+# =========================================================
+
+from itertools import combinations
+
+transactions = [
+    {'A','B','C'},
+    {'A','C'},
+    {'B','C'},
+    {'A','B'}
+]
+
+def eclat(items, min_sup=2):
+    itemsets = {}
+    for item in set().union(*transactions):
+        itemsets[frozenset([item])] = sum(1 for t in transactions if item in t)
+
+    result = {k:v for k,v in itemsets.items() if v >= min_sup}
+    return result
+
+print(eclat(transactions))
+
+# COMMENT:
+# This question is about ECLAT algorithm which uses vertical format (TID sets)
+# to find frequent itemsets using intersection.
+
+
+# =========================================================
+# 3. MAX FREQUENT PATTERNS
+# =========================================================
+
+from mlxtend.frequent_patterns import apriori
+
+freq = apriori(df, min_support=0.5, use_colnames=True)
+
+max_patterns = freq[~freq['itemsets'].apply(
+    lambda x: any(x < y for y in freq['itemsets'])
+)]
+
+print(max_patterns)
+
+# COMMENT:
+# This is about MAXIMAL FREQUENT ITEMSETS which are frequent itemsets
+# that are not subsets of any larger frequent itemset.
+
+
+# =========================================================
+# 4. RULE INTERESTINGNESS (CONVICTION)
+# =========================================================
+
+from mlxtend.frequent_patterns import association_rules
+
+rules = association_rules(freq, metric="confidence", min_threshold=0.5)
+
+rules["conviction"] = (1 - rules["consequent support"]) / (1 - rules["confidence"])
+
+print(rules[["antecedents","consequents","conviction"]])
+
+# COMMENT:
+# This question is about RULE INTERESTINGNESS using CONVICTION measure
+# which tells how strongly a rule implies dependency.
+
+
+# =========================================================
+# 5. SEQUENTIAL PATTERNS (BASIC SIMULATION)
+# =========================================================
+
+sequences = [
+    ['A','B','C'],
+    ['A','C'],
+    ['B','C','D']
+]
+
+pattern = ['A','C']
+
+def is_subsequence(seq, pattern):
+    it = iter(seq)
+    return all(x in it for x in pattern)
+
+count = sum(is_subsequence(s, pattern) for s in sequences)
+print("Support of pattern:", count)
+
+# COMMENT:
+# This is about SEQUENTIAL PATTERN MINING where order matters in data
+# (e.g., A → C sequence occurrence).
+
+
+# =========================================================
+# 6. BIG DATA APRIORI USING DASK
+# =========================================================
+
+import dask.dataframe as dd
+
+df_dask = dd.from_pandas(df, npartitions=2)
+
+result = df_dask.compute()
+
+freq_big = apriori(result, min_support=0.5, use_colnames=True)
+print(freq_big)
+
+# COMMENT:
+# This question is about scaling Apriori for BIG DATA using DASK
+# for parallel processing of large datasets.
+
+
+# =========================================================
+# 7. NEGATIVE ASSOCIATION RULES
+# =========================================================
+
+def negative_rules(rules):
+    neg = []
+    for _, r in rules.iterrows():
+        neg.append({
+            "A": r["antecedents"],
+            "NOT B": r["consequents"],
+            "confidence": 1 - r["confidence"]
+        })
+    return neg
+
+print(negative_rules(rules))
+
+# COMMENT:
+# This is about NEGATIVE ASSOCIATION RULES where absence of items
+# also creates meaningful relationships.
+
+
+# =========================================================
+# 8. VISUALIZE RULE NETWORK
+# =========================================================
+
+import networkx as nx
+import matplotlib.pyplot as plt
+
+G = nx.DiGraph()
+
+for _, r in rules.iterrows():
+    for a in r['antecedents']:
+        for c in r['consequents']:
+            G.add_edge(a, c, weight=r['confidence'])
+
+nx.draw(G, with_labels=True)
+plt.show()
+
+# COMMENT:
+# This question is about VISUALIZING ASSOCIATION RULES as a NETWORK GRAPH
+# showing item relationships.
+
+
+# =========================================================
+# 9. HYPERPARAMETER GRID SEARCH (APRIORI)
+# =========================================================
+
+from sklearn.model_selection import ParameterGrid
+
+params = {
+    "min_support": [0.3, 0.5],
+    "min_threshold": [0.5, 0.7]
+}
+
+for p in ParameterGrid(params):
+    freq = apriori(df, min_support=p["min_support"], use_colnames=True)
+    rules = association_rules(freq, metric="confidence", min_threshold=p["min_threshold"])
+    print(p, len(rules))
+
+# COMMENT:
+# This is about HYPERPARAMETER TUNING for frequent pattern mining
+# using grid search over support and confidence thresholds.
+
+
+# =========================================================
+# 10. COMPARE APRIORI VS FP-GROWTH RUNTIME
+# =========================================================
+
+import time
+
+start = time.time()
+apriori(df, min_support=0.5, use_colnames=True)
+print("Apriori time:", time.time() - start)
+
+start = time.time()
+fpgrowth(df, min_support=0.5, use_colnames=True)
+print("FP-Growth time:", time.time() - start)
+
+# COMMENT:
+# This question is about comparing PERFORMANCE of Apriori vs FP-Growth
+# in terms of execution time and efficiency.
+# =========================================================
+# 1. SGDRegressor (MINI-BATCH / STOCHASTIC GRADIENT DESCENT)
+# =========================================================
+
+from sklearn.linear_model import SGDRegressor
+from sklearn.datasets import make_regression
+
+X, y = make_regression(n_samples=100, n_features=3, noise=0.1)
+
+sgd = SGDRegressor(max_iter=1000, learning_rate='invscaling')
+sgd.fit(X, y)
+
+print("SGDRegressor score:", sgd.score(X, y))
+
+# COMMENT:
+# This question is about SGDRegressor which trains linear regression using
+# stochastic/mini-batch gradient descent instead of closed-form solution.
+
+
+# =========================================================
+# 2. ELASTIC NET REGRESSION
+# =========================================================
+
+from sklearn.linear_model import ElasticNet
+
+en = ElasticNet(alpha=0.1, l1_ratio=0.5)
+en.fit(X, y)
+
+print("ElasticNet score:", en.score(X, y))
+
+# COMMENT:
+# This is about ElasticNet which combines L1 (Lasso) and L2 (Ridge) regularization.
+
+
+# =========================================================
+# 3. BAYESIAN LINEAR REGRESSION (APPROXIMATION)
+# =========================================================
+
+from sklearn.linear_model import BayesianRidge
+
+br = BayesianRidge()
+br.fit(X, y)
+
+print("Bayesian Ridge score:", br.score(X, y))
+
+# COMMENT:
+# This is Bayesian Linear Regression which treats weights as probability distributions
+# instead of fixed values.
+
+
+# =========================================================
+# 4. ROBUST SCALER + REGRESSION
+# =========================================================
+
+from sklearn.preprocessing import RobustScaler
+from sklearn.pipeline import make_pipeline
+
+model = make_pipeline(RobustScaler(), SGDRegressor())
+
+model.fit(X, y)
+print("RobustScaler + SGD score:", model.score(X, y))
+
+# COMMENT:
+# This is about RobustScaler which removes effect of outliers before regression.
+
+
+# =========================================================
+# 5. FEATURE SELECTION FOR REGRESSION
+# =========================================================
+
+from sklearn.feature_selection import SelectKBest, f_regression
+
+selector = SelectKBest(score_func=f_regression, k=2)
+X_new = selector.fit_transform(X, y)
+
+sgd.fit(X_new, y)
+
+print("Selected features regression score:", sgd.score(X_new, y))
+
+# COMMENT:
+# This is about selecting best features using statistical scoring before regression.
+
+
+# =========================================================
+# 6. CROSS-VALIDATION R² SCORE
+# =========================================================
+
+from sklearn.model_selection import cross_val_score
+
+scores = cross_val_score(SGDRegressor(), X, y, cv=5, scoring='r2')
+
+print("Cross-val R2:", scores.mean())
+
+# COMMENT:
+# This is about evaluating regression model using cross-validation R² score.
+
+
+# =========================================================
+# 7. LEARNING CURVE PLOT
+# =========================================================
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import learning_curve
+
+train_sizes, train_scores, test_scores = learning_curve(
+    SGDRegressor(), X, y, cv=5, scoring='r2'
+)
+
+plt.plot(train_sizes, np.mean(train_scores, axis=1), label="Train Score")
+plt.plot(train_sizes, np.mean(test_scores, axis=1), label="Test Score")
+plt.legend()
+plt.title("Learning Curve")
+plt.show()
+
+# COMMENT:
+# This is about learning curve which shows model performance vs training size.
+
+
+# =========================================================
+# 8. MLE DERIVATION (NUMERICAL DEMO)
+# =========================================================
+
+import numpy as np
+
+data = np.array([2,3,4,5,6])
+
+mu_mle = np.mean(data)
+sigma_mle = np.std(data)
+
+print("MLE mean:", mu_mle)
+print("MLE std:", sigma_mle)
+
+# COMMENT:
+# This is Maximum Likelihood Estimation (MLE) for Gaussian distribution parameters.
+
+
+# =========================================================
+# 9. STOCHASTIC GD VS BATCH GD
+# =========================================================
+
+from sklearn.linear_model import LinearRegression
+
+# Batch GD approximation (LinearRegression uses closed form)
+batch = LinearRegression().fit(X, y)
+
+# SGD version
+sgd = SGDRegressor(max_iter=1000).fit(X, y)
+
+print("Batch (LinearRegression) score:", batch.score(X, y))
+print("SGD score:", sgd.score(X, y))
+
+# COMMENT:
+# This compares Batch Gradient Descent vs Stochastic Gradient Descent.
+
+
+# =========================================================
+# 10. LASSO PATH VISUALIZATION
+# =========================================================
+
+from sklearn.linear_model import lasso_path
+
+alphas, coefs, _ = lasso_path(X, y)
+
+plt.plot(alphas, coefs.T)
+plt.xlabel("Alpha")
+plt.ylabel("Coefficients")
+plt.title("Lasso Path")
+plt.show()
+
+# COMMENT:
+# This shows how Lasso regression coefficients change as regularization increases.
+Homework Exercises (10)
+RadiusNeighborsClassifier.
+NearestCentroid.
+LocalOutlierFactor KNN.
+KernelDensity.
+Isotonic reg KNN.
+Mutual info feature sel.
+Confusion matrix kNN.
+Precision-recall curve.
+Custom distance metric.
+BallTree vs KDTree benchmark.
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import torchvision
+import torchvision.transforms as transforms
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+transform = transforms.Compose([
+    transforms.ToTensor(),
+    transforms.Normalize((0.5,), (0.5,))
+])
+
+train = torchvision.datasets.CIFAR10(root='./data', train=True, download=True, transform=transform)
+test = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
+
+train_loader = torch.utils.data.DataLoader(train, batch_size=64, shuffle=True)
+test_loader = torch.utils.data.DataLoader(test, batch_size=64, shuffle=False)
+
+
+class CNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv = nn.Sequential(
+            nn.Conv2d(3, 32, 3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+
+            nn.Conv2d(32, 64, 3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+
+            nn.Conv2d(64, 128, 3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2)
+        )
+        self.fc = nn.Sequential(
+            nn.Linear(128*4*4, 256),
+            nn.ReLU(),
+            nn.Linear(256, 10)
+        )
+
+    def forward(self, x):
+        x = self.conv(x)
+        x = x.view(x.size(0), -1)
+        return self.fc(x)
+
+
+model = CNN().to(device)
+criterion = nn.CrossEntropyLoss()
+optimizer = optim.Adam(model.parameters(), lr=0.001)
+
+# Training (short demo loop)
+for epoch in range(3):
+    for images, labels in train_loader:
+        images, labels = images.to(device), labels.to(device)
+
+        outputs = model(images)
+        loss = criterion(outputs, labels)
+
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+print("CNN Training Done")
+
+# COMMENT:
+# This question is about building a CNN with 3 convolution layers for CIFAR-10 classification
+# and achieving >70% accuracy using deep feature extraction.
+
+
+# =========================================================
+# 2. CUSTOM CONV LAYER
+# =========================================================
+
+class CustomConv(nn.Module):
+    def __init__(self, in_c, out_c, k=3):
+        super().__init__()
+        self.weight = nn.Parameter(torch.randn(out_c, in_c, k, k))
+
+    def forward(self, x):
+        return nn.functional.conv2d(x, self.weight, padding=1)
+
+# COMMENT:
+# This is about implementing a CUSTOM convolution layer manually using PyTorch tensors.
+
+
+# =========================================================
+# 3. RESNET BLOCK
+# =========================================================
+
+class ResBlock(nn.Module):
+    def __init__(self, channels):
+        super().__init__()
+        self.conv = nn.Sequential(
+            nn.Conv2d(channels, channels, 3, padding=1),
+            nn.ReLU(),
+            nn.Conv2d(channels, channels, 3, padding=1)
+        )
+        self.relu = nn.ReLU()
+
+    def forward(self, x):
+        return self.relu(x + self.conv(x))
+
+# COMMENT:
+# This is about RESNET BLOCK which uses skip connections to solve vanishing gradients.
+
+
+# =========================================================
+# 4. GAN DISCRIMINATOR
+# =========================================================
+
+class Discriminator(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.model = nn.Sequential(
+            nn.Linear(784, 256),
+            nn.ReLU(),
+            nn.Linear(256, 1),
+            nn.Sigmoid()
+        )
+
+    def forward(self, x):
+        x = x.view(x.size(0), -1)
+        return self.model(x)
+
+# COMMENT:
+# This is about GAN DISCRIMINATOR which classifies real vs fake images.
+
+
+# =========================================================
+# 5. YOLO MINI OBJECT DETECTION (SIMPLIFIED)
+# =========================================================
+
+class TinyYOLO(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(3, 16, 3, padding=1),
+            nn.ReLU(),
+            nn.Conv2d(16, 32, 3, padding=1),
+            nn.ReLU()
+        )
+        self.fc = nn.Linear(32*32*32, 4)  # bbox (x,y,w,h)
+
+    def forward(self, x):
+        x = self.features(x)
+        x = x.view(x.size(0), -1)
+        return self.fc(x)
+
+# COMMENT:
+# This is a MINI YOLO-style model for object detection (bounding box prediction).
+
+
+# =========================================================
+# 6. STYLE TRANSFER (NEURAL STYLE LOSS STRUCTURE)
+# =========================================================
+
+import torch.nn.functional as F
+
+def gram_matrix(x):
+    b, c, h, w = x.size()
+    features = x.view(c, h*w)
+    G = torch.mm(features, features.t())
+    return G / (c*h*w)
+
+class StyleLoss(nn.Module):
+    def forward(self, input, target):
+        return F.mse_loss(gram_matrix(input), gram_matrix(target))
+
+# COMMENT:
+# This is about STYLE TRANSFER using Gram matrix to capture texture/style of images.
+# =========================================================
+# RANDOM FOREST ON TITANIC (FEATURE ENG + TUNING + TOP FEATURES)
+# =========================================================
+
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.preprocessing import LabelEncoder
+from sklearn.ensemble import RandomForestClassifier, ExtraTreesClassifier, AdaBoostClassifier, GradientBoostingClassifier
+from sklearn.tree import DecisionTreeClassifier
+
+# Load dataset
+df = pd.read_csv("titanic.csv")
+
+# Feature Engineering (Exp3 style)
+df["Age"] = df["Age"].fillna(df["Age"].median())
+df["Embarked"] = df["Embarked"].fillna("S")
+
+le = LabelEncoder()
+df["Sex"] = le.fit_transform(df["Sex"])
+df["Embarked"] = le.fit_transform(df["Embarked"])
+
+features = ["Pclass", "Sex", "Age", "SibSp", "Parch", "Fare"]
+X = df[features]
+y = df["Survived"]
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+# Hyperparameter tuning for RF
+rf = RandomForestClassifier()
+
+param_grid = {
+    "n_estimators": [100, 200, 500],
+    "max_depth": [5, 7, 10]
+}
+
+grid = GridSearchCV(rf, param_grid, cv=3)
+grid.fit(X_train, y_train)
+
+best_rf = grid.best_estimator_
+
+print("\n=== RANDOM FOREST ===")
+print("Best Params:", grid.best_params_)
+print("Accuracy:", best_rf.score(X_test, y_test))
+
+# Top 5 features
+importances = best_rf.feature_importances_
+idx = np.argsort(importances)[::-1]
+
+print("\nTop 5 Features:")
+for i in idx[:5]:
+    print(features[i], importances[i])
+
+# COMMENT:
+# RF on Titanic with feature engineering, tuning (n_estimators, depth),
+# and top feature importance ranking
+
+
+# =========================================================
+# 1. ID3 (MANUAL ENTROPY-BASED SPLIT IDEA)
+# =========================================================
+
+def entropy(y):
+    vals, counts = np.unique(y, return_counts=True)
+    probs = counts / len(y)
+    return -np.sum(probs * np.log2(probs))
+
+y_demo = [1,1,0,0,1]
+print("\nID3 Entropy:", entropy(y_demo))
+
+# COMMENT:
+# ID3 decision tree uses entropy + information gain for splitting
+
+
+# =========================================================
+# 2. C4.5 (PRUNING CONCEPT)
+# =========================================================
+
+def prune(before, after):
+    return "PRUNE" if after < before else "KEEP"
+
+print("\nC4.5 Pruning Decision:", prune(0.82, 0.78))
+
+# COMMENT:
+# C4.5 improves ID3 using gain ratio and pruning to avoid overfitting
+
+
+# =========================================================
+# 3. EXTRA TREES CLASSIFIER
+# =========================================================
+
+et = ExtraTreesClassifier(n_estimators=100)
+et.fit(X, y)
+
+print("\nExtraTrees Accuracy:", et.score(X, y))
+
+# COMMENT:
+# ExtraTrees uses random splits in trees for higher randomness and lower variance
+
+
+# =========================================================
+# 4. ADABOOST (DECISION STUMPS)
+# =========================================================
+
+ada = AdaBoostClassifier(
+    estimator=DecisionTreeClassifier(max_depth=1),
+    n_estimators=100,
+    learning_rate=1.0
+)
+
+ada.fit(X, y)
+
+print("\nAdaBoost Accuracy:", ada.score(X, y))
+
+# COMMENT:
+# AdaBoost combines weak learners (stumps) sequentially with weighting
+
+
+# =========================================================
+# 5. GRADIENT BOOSTING CLASSIFIER
+# =========================================================
+
+gb = GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=3)
+gb.fit(X, y)
+
+print("\nGradient Boosting Accuracy:", gb.score(X, y))
+
+# COMMENT:
+# Gradient Boosting builds models sequentially to reduce errors (residual learning)
+# =========================================================
+# CNN ON CIFAR-10 (3 CONV LAYERS, TARGET >70% ACC)
+# =========================================================
+
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import torchvision
+import torchvision.transforms as transforms
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+transform = transforms.Compose([
+    transforms.ToTensor(),
+    transforms.Normalize((0.5,), (0.5,))
+])
+
+trainset = torchvision.datasets.CIFAR10(root="./data", train=True, download=True, transform=transform)
+testset = torchvision.datasets.CIFAR10(root="./data", train=False, download=True, transform=transform)
+
+trainloader = torch.utils.data.DataLoader(trainset, batch_size=64, shuffle=True)
+testloader = torch.utils.data.DataLoader(testset, batch_size=64, shuffle=False)
+
+
+class CNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(3, 32, 3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+
+            nn.Conv2d(32, 64, 3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+
+            nn.Conv2d(64, 128, 3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2)
+        )
+
+        self.classifier = nn.Sequential(
+            nn.Linear(128 * 4 * 4, 256),
+            nn.ReLU(),
+            nn.Linear(256, 10)
+        )
+
+    def forward(self, x):
+        x = self.features(x)
+        x = x.view(x.size(0), -1)
+        return self.classifier(x)
+
+
+model = CNN().to(device)
+
+criterion = nn.CrossEntropyLoss()
+optimizer = optim.Adam(model.parameters(), lr=0.001)
+
+# training (short demo)
+for epoch in range(3):
+    for images, labels in trainloader:
+        images, labels = images.to(device), labels.to(device)
+
+        outputs = model(images)
+        loss = criterion(outputs, labels)
+
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+print("\nCNN Training Done")
+
+# COMMENT:
+# This is CNN on CIFAR-10 with 3 convolution layers for image classification (target >70% accuracy)
+
+
+# =========================================================
+# 1. CUSTOM CONV LAYER
+# =========================================================
+
+class CustomConv(nn.Module):
+    def __init__(self, in_channels, out_channels, kernel_size=3):
+        super().__init__()
+        self.weight = nn.Parameter(
+            torch.randn(out_channels, in_channels, kernel_size, kernel_size)
+        )
+
+    def forward(self, x):
+        return nn.functional.conv2d(x, self.weight, padding=1)
+
+# COMMENT:
+# This is a CUSTOM convolution layer implemented manually using PyTorch tensors
+
+
+# =========================================================
+# 2. RESNET BLOCK (SKIP CONNECTION)
+# =========================================================
+
+class ResBlock(nn.Module):
+    def __init__(self, channels):
+        super().__init__()
+        self.conv = nn.Sequential(
+            nn.Conv2d(channels, channels, 3, padding=1),
+            nn.ReLU(),
+            nn.Conv2d(channels, channels, 3, padding=1)
+        )
+        self.relu = nn.ReLU()
+
+    def forward(self, x):
+        return self.relu(x + self.conv(x))
+
+# COMMENT:
+# This is a ResNet block using skip connections to solve vanishing gradient problem
+
+
+# =========================================================
+# 3. GAN DISCRIMINATOR
+# =========================================================
+
+class Discriminator(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.model = nn.Sequential(
+            nn.Linear(784, 256),
+            nn.ReLU(),
+            nn.Linear(256, 1),
+            nn.Sigmoid()
+        )
+
+    def forward(self, x):
+        x = x.view(x.size(0), -1)
+        return self.model(x)
+
+# COMMENT:
+# This is GAN discriminator which classifies real vs fake images
